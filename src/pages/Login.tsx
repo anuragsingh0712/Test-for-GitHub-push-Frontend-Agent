@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 
 const Login = () => {
   const navigate = useNavigate()
+  const [isLoading, setIsLoading] = useState(false)
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -13,7 +15,11 @@ const Login = () => {
         <form
           onSubmit={(event) => {
             event.preventDefault()
-            navigate('/dashboard')
+            if (isLoading) return
+            setIsLoading(true)
+            window.setTimeout(() => {
+              navigate('/dashboard')
+            }, 600)
           }}
           className="space-y-4"
         >
@@ -22,8 +28,9 @@ const Login = () => {
             <input
               type="email"
               placeholder="name@company.com"
-              className="mt-2 h-11 w-full rounded-lg border border-border bg-white px-3 text-sm focus:border-primary focus:outline-none"
+              className="mt-2 h-11 w-full rounded-lg border border-border bg-white px-3 text-sm focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100"
               required
+              disabled={isLoading}
             />
           </div>
           <div>
@@ -31,13 +38,18 @@ const Login = () => {
             <input
               type="password"
               placeholder="••••••••"
-              className="mt-2 h-11 w-full rounded-lg border border-border bg-white px-3 text-sm focus:border-primary focus:outline-none"
+              className="mt-2 h-11 w-full rounded-lg border border-border bg-white px-3 text-sm focus:border-primary focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100"
               required
+              disabled={isLoading}
             />
           </div>
           <div className="flex items-center justify-between text-sm">
             <label className="flex items-center gap-2 text-muted">
-              <input type="checkbox" className="h-4 w-4 rounded border-border" />
+              <input
+                type="checkbox"
+                className="h-4 w-4 rounded border-border"
+                disabled={isLoading}
+              />
               Remember me
             </label>
             <Link to="/forgot-password" className="text-primary hover:underline">
@@ -46,9 +58,17 @@ const Login = () => {
           </div>
           <button
             type="submit"
-            className="h-11 w-full rounded-lg bg-primary text-sm font-medium text-white shadow-card hover:bg-blue-700"
+            disabled={isLoading}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-medium text-white shadow-card transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-blue-400"
           >
-            Login
+            {isLoading ? (
+              <>
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                Signing in...
+              </>
+            ) : (
+              'Login'
+            )}
           </button>
         </form>
         <div className="mt-6 rounded-lg border border-dashed border-border bg-slate-50 p-4 text-xs text-muted">
