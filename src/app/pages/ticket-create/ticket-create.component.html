@@ -1,0 +1,59 @@
+<section class="space-y-6 max-w-3xl">
+  <div>
+    <h1 class="text-2xl font-semibold text-text">Create Ticket</h1>
+    <p class="text-sm text-slate-500">Customers can submit issues for the support queue.</p>
+  </div>
+
+  <form class="bg-surface p-6 rounded-card border border-muted space-y-4" [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div>
+      <label class="text-sm text-slate-600">Title</label>
+      <input
+        type="text"
+        formControlName="title"
+        class="mt-2 w-full px-4 py-2 border border-muted rounded-lg"
+        placeholder="Short summary"
+      />
+      @if (form.get('title')?.touched && form.get('title')?.invalid) {
+        <p class="text-xs text-danger mt-1">Title must be at least 4 characters.</p>
+      }
+    </div>
+    <div>
+      <label class="text-sm text-slate-600">Description</label>
+      <textarea
+        rows="4"
+        formControlName="description"
+        class="mt-2 w-full px-4 py-2 border border-muted rounded-lg"
+        placeholder="Describe the problem in detail"
+      ></textarea>
+      @if (form.get('description')?.touched && form.get('description')?.invalid) {
+        <p class="text-xs text-danger mt-1">Description must be at least 10 characters.</p>
+      }
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="text-sm text-slate-600">Category</label>
+        <select formControlName="category_id" class="mt-2 w-full px-4 py-2 border border-muted rounded-lg bg-white">
+          <option value="">Select category</option>
+          @for (category of categories(); track category.id) {
+            <option [value]="category.id">{{ category.name }}</option>
+          }
+        </select>
+        @if (form.get('category_id')?.touched && form.get('category_id')?.invalid) {
+          <p class="text-xs text-danger mt-1">Category is required.</p>
+        }
+      </div>
+      <div>
+        <label class="text-sm text-slate-600">Priority</label>
+        <select formControlName="priority" class="mt-2 w-full px-4 py-2 border border-muted rounded-lg bg-white">
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="urgent">Urgent</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit" [disabled]="form.invalid" class="px-4 py-2 bg-primary text-white rounded-lg">
+      Submit ticket
+    </button>
+  </form>
+</section>

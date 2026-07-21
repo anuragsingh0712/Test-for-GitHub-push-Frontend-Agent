@@ -1,0 +1,59 @@
+<div class="min-h-screen bg-background flex items-center justify-center px-6">
+  <div class="bg-surface w-full max-w-md p-8 rounded-card shadow-xl border border-muted">
+    <div class="text-2xl font-semibold text-text">Create DeskFlow Account</div>
+    <p class="text-sm text-slate-500 mt-2">Register as a customer to file and track tickets.</p>
+
+    <form class="mt-6 space-y-4" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div>
+        <label class="text-sm text-slate-600">Full name</label>
+        <input
+          type="text"
+          formControlName="name"
+          class="mt-2 w-full px-4 py-2 border border-muted rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+          placeholder="Jordan Lee"
+        />
+        @if (form.get('name')?.touched && form.get('name')?.invalid) {
+          <p class="text-xs text-danger mt-1">Name is required.</p>
+        }
+      </div>
+      <div>
+        <label class="text-sm text-slate-600">Email</label>
+        <input
+          type="email"
+          formControlName="email"
+          class="mt-2 w-full px-4 py-2 border border-muted rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+          placeholder="you@company.com"
+        />
+        @if (form.get('email')?.touched && form.get('email')?.invalid) {
+          <p class="text-xs text-danger mt-1">Enter a valid email address.</p>
+        }
+      </div>
+      <div>
+        <label class="text-sm text-slate-600">Password</label>
+        <input
+          type="password"
+          formControlName="password"
+          class="mt-2 w-full px-4 py-2 border border-muted rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+          placeholder="Minimum 6 characters"
+        />
+        @if (form.get('password')?.touched && form.get('password')?.invalid) {
+          <p class="text-xs text-danger mt-1">Password must be at least 6 characters.</p>
+        }
+      </div>
+      @if (errorMessage()) {
+        <div class="text-sm text-danger">{{ errorMessage() }}</div>
+      }
+      <button
+        type="submit"
+        [disabled]="form.invalid"
+        class="w-full py-2 rounded-lg bg-primary text-white font-medium disabled:opacity-50"
+      >
+        Create account
+      </button>
+    </form>
+
+    <div class="mt-6 text-sm text-slate-500">
+      Already have an account? <a routerLink="/login" class="text-primary font-medium">Sign in</a>
+    </div>
+  </div>
+</div>

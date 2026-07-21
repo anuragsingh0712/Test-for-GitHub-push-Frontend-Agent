@@ -1,0 +1,33 @@
+<section class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-semibold text-text">Profile</h1>
+    <p class="text-sm text-slate-500">Current session identity and owned tickets.</p>
+  </div>
+
+  <div class="bg-surface p-6 rounded-card border border-muted">
+    <div class="text-sm text-slate-500">User</div>
+    <div class="mt-2 text-lg font-semibold text-text">{{ user()?.email }}</div>
+    <div class="text-sm text-slate-500 capitalize">Role: {{ user()?.role }}</div>
+  </div>
+
+  <div class="bg-surface rounded-card border border-muted overflow-hidden">
+    <div class="grid grid-cols-4 text-xs uppercase text-slate-500 px-6 py-3 border-b border-muted">
+      <div>Ticket</div>
+      <div>Status</div>
+      <div>Priority</div>
+      <div>Created</div>
+    </div>
+    @if (myTickets().length === 0) {
+      <div class="p-6 text-sm text-slate-500">No tickets created yet.</div>
+    } @else {
+      @for (ticket of myTickets(); track ticket.id) {
+        <div class="grid grid-cols-4 px-6 py-3 border-b border-muted text-sm cursor-pointer hover:bg-background" (click)="openTicket(ticket.id)">
+          <div class="text-text font-medium">{{ ticket.title }}</div>
+          <div class="text-slate-500">{{ ticket.status }}</div>
+          <div class="text-slate-500 capitalize">{{ ticket.priority }}</div>
+          <div class="text-slate-500">{{ ticket.created_at | date:'mediumDate' }}</div>
+        </div>
+      }
+    }
+  </div>
+</section>

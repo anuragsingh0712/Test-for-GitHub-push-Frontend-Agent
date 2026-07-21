@@ -1,0 +1,29 @@
+<section class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-semibold text-text">Agent Assignments</h1>
+    <p class="text-sm text-slate-500">Tickets currently assigned to you or your team.</p>
+  </div>
+
+  <div class="bg-surface rounded-card border border-muted overflow-hidden">
+    <div class="grid grid-cols-4 text-xs uppercase text-slate-500 px-6 py-3 border-b border-muted">
+      <div>Ticket</div>
+      <div>Status</div>
+      <div>Priority</div>
+      <div>Action</div>
+    </div>
+    @if (assignedTickets().length === 0) {
+      <div class="p-6 text-sm text-slate-500">No assignments yet.</div>
+    } @else {
+      @for (ticket of assignedTickets(); track ticket.id) {
+        <div class="grid grid-cols-4 px-6 py-3 border-b border-muted text-sm">
+          <div class="text-text font-medium">{{ ticket.title }}</div>
+          <div class="text-slate-500">{{ ticket.status }}</div>
+          <div class="text-slate-500 capitalize">{{ ticket.priority }}</div>
+          <div>
+            <button type="button" (click)="openTicket(ticket.id)" class="text-primary">Open</button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+</section>

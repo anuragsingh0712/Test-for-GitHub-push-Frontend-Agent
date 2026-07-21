@@ -1,0 +1,35 @@
+@if (!endpoint) {
+  <div class="bg-surface p-6 rounded-card border border-muted">
+    <div class="text-lg font-semibold text-text">Endpoint not found</div>
+    <button type="button" (click)="back()" class="mt-4 px-4 py-2 rounded-lg border border-muted">Go back</button>
+  </div>
+} @else {
+  <section class="space-y-6 max-w-3xl">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-semibold text-text">{{ endpoint.name }}</h1>
+        <p class="text-sm text-slate-500">{{ endpoint.method }} {{ endpoint.path }}</p>
+      </div>
+      <button type="button" (click)="back()" class="px-4 py-2 rounded-lg border border-muted">Back</button>
+    </div>
+
+    <div class="bg-surface p-6 rounded-card border border-muted space-y-4">
+      <div>
+        <div class="text-sm text-slate-500">Authorization</div>
+        <div class="text-base text-text">{{ endpoint.auth }}</div>
+      </div>
+      <div>
+        <div class="text-sm text-slate-500">Description</div>
+        <div class="text-sm text-text">{{ endpoint.description }}</div>
+      </div>
+      <div>
+        <div class="text-sm text-slate-500">Error handling</div>
+        <ul class="text-sm text-slate-600 list-disc pl-5 space-y-1">
+          <li>Rejects unauthorized access with 401/403.</li>
+          <li>Enforces status transition graph server-side.</li>
+          <li>Returns clear validation errors for illegal requests.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+}

@@ -1,0 +1,47 @@
+<div class="min-h-screen bg-background flex items-center justify-center px-6">
+  <div class="bg-surface w-full max-w-md p-8 rounded-card shadow-xl border border-muted">
+    <div class="text-2xl font-semibold text-text">DeskFlow Admin Login</div>
+    <p class="text-sm text-slate-500 mt-2">Authenticate to manage API policies and tickets.</p>
+
+    <form class="mt-6 space-y-4" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div>
+        <label class="text-sm text-slate-600">Email</label>
+        <input
+          type="email"
+          formControlName="email"
+          class="mt-2 w-full px-4 py-2 border border-muted rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+          placeholder="admin@deskflow.dev"
+        />
+        @if (form.get('email')?.touched && form.get('email')?.invalid) {
+          <p class="text-xs text-danger mt-1">Enter a valid email address.</p>
+        }
+      </div>
+      <div>
+        <label class="text-sm text-slate-600">Password</label>
+        <input
+          type="password"
+          formControlName="password"
+          class="mt-2 w-full px-4 py-2 border border-muted rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary/30"
+          placeholder="password123"
+        />
+        @if (form.get('password')?.touched && form.get('password')?.invalid) {
+          <p class="text-xs text-danger mt-1">Password must be at least 6 characters.</p>
+        }
+      </div>
+      @if (errorMessage()) {
+        <div class="text-sm text-danger">{{ errorMessage() }}</div>
+      }
+      <button
+        type="submit"
+        [disabled]="form.invalid"
+        class="w-full py-2 rounded-lg bg-primary text-white font-medium disabled:opacity-50"
+      >
+        Login
+      </button>
+    </form>
+
+    <div class="mt-6 text-sm text-slate-500">
+      New customer? <a routerLink="/signup" class="text-primary font-medium">Create an account</a>
+    </div>
+  </div>
+</div>

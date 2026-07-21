@@ -1,0 +1,106 @@
+<section class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-text">Ticket Queue</h1>
+      <p class="text-sm text-slate-500">Paginated results with server-side filters.</p>
+    </div>
+    @if (auth.currentRole() === 'customer') {
+      <button
+        type="button"
+        (click)="router.navigate(['/tickets/create'])"
+        class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium"
+      >
+        Create ticket
+      </button>
+    }
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-surface p-4 rounded-card border border-muted">
+      <label class="text-sm text-slate-600">Status</label>
+      <select
+        class="mt-2 w-full px-3 py-2 border border-muted rounded-lg bg-white"
+        (change)="statusFilter.set(($any($event.target).value)); resetPage()"
+      >
+        <option value="">All</option>
+        <option>Open</option>
+        <option>In Progress</option>
+        <option>Resolved</option>
+        <option>Closed</option>
+        <option>Reopened</option>
+      </select>
+    </div>
+    <div class="bg-surface p-4 rounded-card border border-muted">
+      <label class="text-sm text-slate-600">Priority</label>
+      <select
+        class="mt-2 w-full px-3 py-2 border border-muted rounded-lg bg-white"
+        (change)="priorityFilter.set(($any($event.target).value)); resetPage()"
+      >
+        <option value="">All</option>
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+        <option value="urgent">Urgent</option>
+      </select>
+    </div>
+    <div class="bg-surface p-4 rounded-card border border-muted">
+      <label class="text-sm text-slate-600">Category</label>
+      <select
+        class="mt-2 w-full px-3 py-2 border border-muted rounded-lg bg-white"
+        (change)="categoryFilter.set(($any($event.target).value)); resetPage()"
+      >
+        <option value="">All</option>
+        @for (category of categories(); track category.id) {
+          <option [value]="category.id">{{ category.name }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="bg-surface rounded-card border border-muted overflow-hidden">
+    <div class="grid grid-cols-6 text-xs text-slate-500 uppercase px-6 py-3 border-b border-muted">
+      <div class="col-span-2">Ticket</div>
+      <div>Status</div>
+      <div>Priority</div>
+      <div>Owner</div>
+      <div>Updated</div>
+    </div>
+    @if (ticketResult().data.length === 0) {
+      <div class="p-6 text-sm text-slate-500">No tickets yet — create one to get started.</div>
+    } @else {
+      @for (ticket of ticketResult().data; track ticket.id) {
+        <div
+          class="grid grid-cols-6 px-6 py-4 border-b border-muted cursor-pointer hover:bg-background"
+          (click)="goToDetail(ticket.id)"
+        >
+          <div class="col-span-2">
+            <div class="text-sm font-semibold text-text">{{ ticket.title }}</div>
+            <div class="text-xs text-slate-500">{{ ticket.id }}</div>
+          </div>
+          <div class="text-sm text-slate-600">{{ ticket.status }}</div>
+          <div class="text-sm text-slate-600 capitalize">{{ ticket.priority }}</div>
+          <div class="text-sm text-slate-600">{{ ticket.created_by }}</div>
+          <div class="text-sm text-slate-600">{{ ticket.updated_at | date:'mediumDate' }}</div>
+        </div>
+      }
+    }
+  </div>
+
+  <div class="flex items-center justify-between">
+    <button
+      type="button"
+      (click)="prevPage()"
+      class="px-3 py-2 rounded-lg border border-muted text-sm"
+    >
+      Previous
+    </button>
+    <div class="text-sm text-slate-500">Page {{ page() }} of {{ totalPages() }}</div>
+    <button
+      type="button"
+      (click)="nextPage()"
+      class="px-3 py-2 rounded-lg border border-muted text-sm"
+    >
+      Next
+    </button>
+  </div>
+</section>

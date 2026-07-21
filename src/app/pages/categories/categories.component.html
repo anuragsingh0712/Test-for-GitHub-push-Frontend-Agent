@@ -1,0 +1,62 @@
+<section class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-semibold text-text">Categories</h1>
+    <p class="text-sm text-slate-500">Admin-managed taxonomy (cannot delete while in use).</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <form class="bg-surface p-5 rounded-card border border-muted space-y-3" [formGroup]="createForm" (ngSubmit)="onCreate()">
+      <div class="text-sm font-semibold text-text">Create category</div>
+      <input
+        type="text"
+        formControlName="name"
+        class="w-full px-3 py-2 border border-muted rounded-lg"
+        placeholder="New category"
+      />
+      @if (createForm.get('name')?.touched && createForm.get('name')?.invalid) {
+        <p class="text-xs text-danger">Name must be at least 3 characters.</p>
+      }
+      <button type="submit" [disabled]="createForm.invalid" class="px-4 py-2 bg-primary text-white rounded-lg text-sm">Add</button>
+    </form>
+
+    <form class="bg-surface p-5 rounded-card border border-muted space-y-3" [formGroup]="renameForm" (ngSubmit)="onRename()">
+      <div class="text-sm font-semibold text-text">Rename category</div>
+      <select formControlName="id" class="w-full px-3 py-2 border border-muted rounded-lg bg-white">
+        <option value="">Select category</option>
+        @for (category of categories(); track category.id) {
+          <option [value]="category.id">{{ category.name }}</option>
+        }
+      </select>
+      <input
+        type="text"
+        formControlName="name"
+        class="w-full px-3 py-2 border border-muted rounded-lg"
+        placeholder="Updated name"
+      />
+      @if (renameForm.touched && renameForm.invalid) {
+        <p class="text-xs text-danger">Select a category and enter a new name.</p>
+      }
+      <button type="submit" [disabled]="renameForm.invalid" class="px-4 py-2 bg-primary text-white rounded-lg text-sm">Rename</button>
+    </form>
+  </div>
+
+  <div class="bg-surface rounded-card border border-muted overflow-hidden">
+    <div class="grid grid-cols-3 text-xs uppercase text-slate-500 px-6 py-3 border-b border-muted">
+      <div>Category</div>
+      <div>ID</div>
+      <div>Action</div>
+    </div>
+    @for (category of categories(); track category.id) {
+      <div class="grid grid-cols-3 px-6 py-3 border-b border-muted text-sm">
+        <div class="text-text font-medium">{{ category.name }}</div>
+        <div class="text-slate-500">{{ category.id }}</div>
+        <div>
+          <button type="button" (click)="remove(category.id)" class="text-danger text-sm">Delete</button>
+        </div>
+      </div>
+    }
+  </div>
+  @if (deleteError()) {
+    <div class="text-sm text-danger">{{ deleteError() }}</div>
+  }
+</section>

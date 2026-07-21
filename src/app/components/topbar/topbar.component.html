@@ -1,0 +1,16 @@
+<header class="h-16 bg-surface border-b border-muted px-6 flex items-center justify-between">
+  <div>
+    <div class="text-sm text-slate-500">Workspace</div>
+    <div class="text-lg font-semibold text-text">Backend API Control Center</div>
+  </div>
+  <div class="flex items-center gap-4">
+    <div class="text-sm text-slate-600">{{ auth.currentUser()?.email }}</div>
+    <button
+      type="button"
+      (click)="logout()"
+      class="px-4 py-2 rounded-lg bg-primary text-white text-sm font-medium"
+    >
+      Logout
+    </button>
+  </div>
+</header>

@@ -1,0 +1,58 @@
+<section class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-semibold text-text">Users</h1>
+    <p class="text-sm text-slate-500">Admin-only provisioning for agents and admins.</p>
+  </div>
+
+  <form class="bg-surface p-6 rounded-card border border-muted space-y-4" [formGroup]="form" (ngSubmit)="create()">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label class="text-sm text-slate-600">Name</label>
+        <input type="text" formControlName="name" class="mt-2 w-full px-3 py-2 border border-muted rounded-lg" />
+      </div>
+      <div>
+        <label class="text-sm text-slate-600">Email</label>
+        <input type="email" formControlName="email" class="mt-2 w-full px-3 py-2 border border-muted rounded-lg" />
+      </div>
+      <div>
+        <label class="text-sm text-slate-600">Password</label>
+        <input type="password" formControlName="password" class="mt-2 w-full px-3 py-2 border border-muted rounded-lg" />
+      </div>
+      <div>
+        <label class="text-sm text-slate-600">Role</label>
+        <select formControlName="role" class="mt-2 w-full px-3 py-2 border border-muted rounded-lg bg-white">
+          <option value="agent">Agent</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+    </div>
+    @if (form.invalid && form.touched) {
+      <p class="text-xs text-danger">All fields are required, password min length 6.</p>
+    }
+    @if (createError()) {
+      <p class="text-sm text-danger">{{ createError() }}</p>
+    }
+    <button type="submit" [disabled]="form.invalid" class="px-4 py-2 bg-primary text-white rounded-lg">Create user</button>
+  </form>
+
+  <div class="bg-surface rounded-card border border-muted overflow-hidden">
+    <div class="grid grid-cols-5 text-xs uppercase text-slate-500 px-6 py-3 border-b border-muted">
+      <div>Name</div>
+      <div>Email</div>
+      <div>Role</div>
+      <div>Status</div>
+      <div>Actions</div>
+    </div>
+    @for (user of users(); track user.id) {
+      <div class="grid grid-cols-5 px-6 py-3 border-b border-muted text-sm">
+        <div class="text-text font-medium">{{ user.name }}</div>
+        <div class="text-slate-500">{{ user.email }}</div>
+        <div class="text-slate-500 capitalize">{{ user.role }}</div>
+        <div class="text-slate-500">{{ user.active ? 'Active' : 'Inactive' }}</div>
+        <div>
+          <button type="button" (click)="deactivate(user.id)" class="text-danger text-sm">Deactivate</button>
+        </div>
+      </div>
+    }
+  </div>
+</section>
