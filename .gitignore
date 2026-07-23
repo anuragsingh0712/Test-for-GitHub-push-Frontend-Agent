@@ -45,3 +45,4 @@ dist/
 build/
 .expo/
 *.log
+android/
