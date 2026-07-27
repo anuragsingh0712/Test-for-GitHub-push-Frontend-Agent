@@ -1,0 +1,20 @@
+export const colors = {
+  primary: '#0F766E',
+  primaryDark: '#115E59',
+  primaryLight: '#CCFBF1',
+  accent: '#F97316',
+  background: '#F6F8FB',
+  surface: '#FFFFFF',
+  card: '#FFFFFF',
+  border: '#D8E2EA',
+  textPrimary: '#102A43',
+  textSecondary: '#486581',
+  textDisabled: '#9FB3C8',
+  textInverse: '#FFFFFF',
+  success: '#16A34A',
+  warning: '#D97706',
+  error: '#DC2626',
+  info: '#2563EB',
+  shadowColor: '#000000',
+} as const;
+export type Colors = typeof colors;

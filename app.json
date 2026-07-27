@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "IPA Endpoint for Integration",
+    "slug": "ipaendpointforintegration",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "platforms": ["ios", "android", "web"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.generated.ipaendpointforintegration"
+    },
+    "android": {
+      "package": "com.generated.ipaendpointforintegration",
+      "softwareKeyboardLayoutMode": "pan"
+    },
+    "extra": {
+      "apiUrl": ""
+    }
+  }
+}
