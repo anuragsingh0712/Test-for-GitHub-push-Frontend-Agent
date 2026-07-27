@@ -81,7 +81,16 @@ export default function BookAppointmentScreen() {
       setMessage('That time is no longer available.');
       return;
     }
-    const saved = await createAppointment({ customerName: customerName.trim(), customerEmail: customerEmail.trim(), locationId, serviceId, staffId: slot.staffId, date, startTime: selectedTime, endTime: toTime(toMinutes(selectedTime) + service.durationMinutes) });
+    const startMinutes = toMinutes(selectedTime);
+    const endMinutes = startMinutes + service.durationMinutes;
+    const latestAppointments = await getAppointments();
+    const conflict = latestAppointments.some((apt) => apt.staffId === slot.staffId && apt.date === date && apt.status === 'confirmed' && overlaps(startMinutes, endMinutes, toMinutes(apt.startTime), toMinutes(apt.endTime)));
+    if (conflict) {
+      setAppointments(latestAppointments);
+      setMessage('That time overlaps an existing booking. Back-to-back appointments are allowed, but overlapping appointments are not.');
+      return;
+    }
+    const saved = await createAppointment({ customerName: customerName.trim(), customerEmail: customerEmail.trim(), locationId, serviceId, staffId: slot.staffId, date, startTime: selectedTime, endTime: toTime(endMinutes) });
     setAppointments((prev) => [...prev, saved]);
     setSelectedTime('');
     setMessage(`Confirmed for ${date} at ${saved.startTime}.`);
@@ -97,7 +106,7 @@ export default function BookAppointmentScreen() {
           <Text style={styles.label}>Service</Text><View style={styles.wrap}>{services.map((item) => <Chip key={item.id} label={`${item.name} $${(item.priceCents / 100).toFixed(2)}`} selected={serviceId === item.id} onPress={() => { setServiceId(item.id); setStaffId('any'); setSelectedTime(''); }} />)}</View>
           <Text style={styles.label}>Staff</Text><View style={styles.wrap}><Chip label="Anyone available" selected={staffId === 'any'} onPress={() => { setStaffId('any'); setSelectedTime(''); }} />{eligibleStaff.map((item) => <Chip key={item.id} label={item.name} selected={staffId === item.id} onPress={() => { setStaffId(item.id); setSelectedTime(''); }} />)}</View>
           <Text style={styles.label}>Day</Text><View style={styles.wrap}>{[1, 2, 3, 4, 5, 6, 7].map((d) => { const day = addDays(d); return <Chip key={day} label={day} selected={date === day} onPress={() => { setDate(day); setSelectedTime(''); }} />; })}</View>
-          <Text style={styles.label}>Open times {location ? `(${location.timezone})` : ''}</Text><View style={styles.wrap}>{slots.length ? slots.slice(0, 28).map((slot) => <Chip key={`${slot.time}-${slot.staffId}`} label={slot.time} selected={selectedTime === slot.time} onPress={() => setSelectedTime(slot.time)} />) : <Text style={styles.empty}>No open times. Add to waitlist from the Waitlist tab.</Text>}</View>
+          <Text style={styles.label}>Open times {location ? `(${location.timezone})` : ''}</Text><Text style={styles.helper}>Times are offered every 15 minutes, and each appointment must fit without overlapping another booking.</Text><View style={styles.wrap}>{slots.length ? slots.slice(0, 28).map((slot) => <Chip key={`${slot.time}-${slot.staffId}`} label={slot.time} selected={selectedTime === slot.time} onPress={() => setSelectedTime(slot.time)} />) : <Text style={styles.empty}>No open times. Add to waitlist from the Waitlist tab.</Text>}</View>
           <TextInput style={styles.input} value={customerName} onChangeText={setCustomerName} placeholder="Customer name" placeholderTextColor={colors.textDisabled} autoCapitalize="words" autoCorrect={false} returnKeyType="next" underlineColorAndroid="transparent" selectionColor={colors.primary} />
           <TextInput style={styles.input} value={customerEmail} onChangeText={setCustomerEmail} placeholder="Customer email" placeholderTextColor={colors.textDisabled} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" returnKeyType="done" underlineColorAndroid="transparent" selectionColor={colors.primary} />
           {message ? <Text style={message.startsWith('Confirmed') ? styles.success : styles.error}>{message}</Text> : null}
@@ -116,6 +125,7 @@ const styles = StyleSheet.create({
   label: { marginTop: s(3), marginBottom: s(2), fontFamily: 'Inter-Bold', fontSize: 16, lineHeight: 19, fontWeight: '700', letterSpacing: -0.5, color: colors.textPrimary },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', minHeight: s(10) },
   input: { minHeight: s(12), borderRadius: s(2), borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.surface, paddingHorizontal: s(3), marginTop: s(3), fontFamily: 'Inter-Regular', fontSize: 15, lineHeight: 21, fontWeight: '400', letterSpacing: 0.2, color: colors.textPrimary },
+  helper: { marginBottom: s(2), fontFamily: 'Inter-Regular', fontSize: 13, lineHeight: 18, fontWeight: '400', letterSpacing: 0.2, color: colors.textSecondary },
   empty: { fontFamily: 'Inter-Regular', fontSize: 14, lineHeight: 20, fontWeight: '400', letterSpacing: 0.2, color: colors.textSecondary },
   success: { marginVertical: s(3), fontFamily: 'Inter-SemiBold', fontSize: 14, lineHeight: 20, fontWeight: '600', letterSpacing: 0.2, color: colors.success },
   error: { marginVertical: s(3), fontFamily: 'Inter-Medium', fontSize: 14, lineHeight: 20, fontWeight: '500', letterSpacing: 0.2, color: colors.error },

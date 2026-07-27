@@ -25,6 +25,7 @@ export default function AppointmentsScreen() {
   const [services, setServices] = useState<Service[]>([]);
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [filter, setFilter] = useState<AppointmentStatus | 'all'>('all');
+  const [notice, setNotice] = useState('');
 
   useFocusEffect(useCallback(() => {
     let active = true;
@@ -39,6 +40,11 @@ export default function AppointmentsScreen() {
   const meta = (apt: Appointment) => `${locations.find((l) => l.id === apt.locationId)?.name ?? 'Location'} • ${apt.status.replace('_', ' ')}`;
 
   const updateStatus = async (apt: Appointment, status: AppointmentStatus) => {
+    if (status === 'cancelled' && !canCancel(apt)) {
+      setNotice('Cancellation is not allowed because this appointment is less than 24 hours away or is no longer confirmed.');
+      return;
+    }
+    setNotice('');
     const next = appointments.map((item) => item.id === apt.id ? { ...item, status } : item);
     setAppointments(next);
     await saveAppointments(next);
@@ -57,7 +63,7 @@ export default function AppointmentsScreen() {
       <InfoCard title={item.customerName} subtitle={`${item.date} • ${item.startTime}-${item.endTime} • ${label(item)}`} meta={meta(item)} icon="calendar-outline" onPress={() => navigation.navigate('AppointmentDetail', { id: item.id })} />
       {item.status === 'confirmed' ? (
         <View style={styles.actions}>
-          <PrimaryButton label="Cancel" onPress={() => updateStatus(item, 'cancelled')} disabled={!canCancel(item)} variant="danger" style={styles.actionButton} />
+          <PrimaryButton label="Cancel" onPress={() => updateStatus(item, 'cancelled')} variant={canCancel(item) ? 'danger' : 'secondary'} style={styles.actionButton} />
           <PrimaryButton label="Complete" onPress={() => updateStatus(item, 'completed')} disabled={!canFinalize(item)} variant="secondary" style={styles.actionButton} />
           <PrimaryButton label="No-show" onPress={() => updateStatus(item, 'no_show')} disabled={!canFinalize(item)} variant="secondary" style={styles.actionButton} />
         </View>
@@ -69,6 +75,7 @@ export default function AppointmentsScreen() {
     <SafeAreaView style={styles.safe}>
       <StatusBar style="dark" />
       <HeaderBar title="All appointments" subtitle="Cancel with 24+ hours notice or finalize past bookings" />
+      {notice ? <Text style={styles.notice}>{notice}</Text> : null}
       <View style={styles.filters}>{(['all', 'confirmed', 'completed', 'cancelled', 'no_show'] as const).map((f) => <Chip key={f} label={f.replace('_', ' ')} selected={filter === f} onPress={() => setFilter(f)} />)}</View>
       <FlatList style={styles.list} contentContainerStyle={styles.listContent} data={filtered} keyExtractor={(item) => item.id} renderItem={renderItem} ItemSeparatorComponent={() => <View style={styles.separator} />} showsVerticalScrollIndicator={false} removeClippedSubviews={Platform.OS === 'android'} initialNumToRender={10} maxToRenderPerBatch={10} windowSize={5} ListEmptyComponent={<Text style={styles.empty}>No appointments match this filter.</Text>} />
     </SafeAreaView>
